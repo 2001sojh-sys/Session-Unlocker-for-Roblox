@@ -2,7 +2,8 @@
 
 Roblox의 세션 잠금을 해제하여 여러 클라이언트를 동시에 실행할 수 있도록 도와주는 간단한 도구입니다.
 
-![프로그램 스크린샷](여기에_이미지_링크를_넣어주세요.png)  ---
+<img width="386" height="343" alt="image" src="https://github.com/user-attachments/assets/abbc7a0c-26f6-4930-b8b8-80d8c22742cb" />
+
 
 ## ✨ 주요 기능
 
