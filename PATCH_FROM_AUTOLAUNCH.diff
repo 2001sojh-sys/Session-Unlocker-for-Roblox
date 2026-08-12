@@ -1,0 +1,1139 @@
+diff -ruN '--exclude=README.md' '--exclude=CHANGES.md' '--exclude=TEST_CHECKLIST.md' SessionUnlockerForRoblox_AutoLaunch/.gitattributes SessionUnlockerForRoblox_GitHubReady/.gitattributes
+--- SessionUnlockerForRoblox_AutoLaunch/.gitattributes	1970-01-01 00:00:00.000000000 +0000
++++ SessionUnlockerForRoblox_GitHubReady/.gitattributes	2026-08-12 02:35:28.492068202 +0000
+@@ -0,0 +1,5 @@
++* text=auto
++*.cs text diff=csharp
++*.sln text eol=crlf
++*.csproj text eol=crlf
++*.md text eol=lf
+diff -ruN '--exclude=README.md' '--exclude=CHANGES.md' '--exclude=TEST_CHECKLIST.md' SessionUnlockerForRoblox_AutoLaunch/.gitignore SessionUnlockerForRoblox_GitHubReady/.gitignore
+--- SessionUnlockerForRoblox_AutoLaunch/.gitignore	1970-01-01 00:00:00.000000000 +0000
++++ SessionUnlockerForRoblox_GitHubReady/.gitignore	2026-08-12 02:35:28.491356825 +0000
+@@ -0,0 +1,14 @@
++.vs/
++[Bb]in/
++[Oo]bj/
++[Dd]ebug/
++[Rr]elease/
++*.user
++*.suo
++*.userosscache
++*.sln.docstates
++*.pdb
++*.cache
++*.log
++packages/
++TestResults/
+diff -ruN '--exclude=README.md' '--exclude=CHANGES.md' '--exclude=TEST_CHECKLIST.md' SessionUnlockerForRoblox_AutoLaunch/COMMIT_MESSAGE.txt SessionUnlockerForRoblox_GitHubReady/COMMIT_MESSAGE.txt
+--- SessionUnlockerForRoblox_AutoLaunch/COMMIT_MESSAGE.txt	1970-01-01 00:00:00.000000000 +0000
++++ SessionUnlockerForRoblox_GitHubReady/COMMIT_MESSAGE.txt	2026-08-12 02:35:28.490665837 +0000
+@@ -0,0 +1 @@
++Add guided Roblox multi-instance auto launch flow
+diff -ruN '--exclude=README.md' '--exclude=CHANGES.md' '--exclude=TEST_CHECKLIST.md' SessionUnlockerForRoblox_AutoLaunch/PATCH_FROM_AUTOLAUNCH.diff SessionUnlockerForRoblox_GitHubReady/PATCH_FROM_AUTOLAUNCH.diff
+--- SessionUnlockerForRoblox_AutoLaunch/PATCH_FROM_AUTOLAUNCH.diff	1970-01-01 00:00:00.000000000 +0000
++++ SessionUnlockerForRoblox_GitHubReady/PATCH_FROM_AUTOLAUNCH.diff	2026-08-12 02:35:50.145939667 +0000
+@@ -0,0 +1,32 @@
++diff -ruN '--exclude=README.md' '--exclude=CHANGES.md' '--exclude=TEST_CHECKLIST.md' SessionUnlockerForRoblox_AutoLaunch/.gitattributes SessionUnlockerForRoblox_GitHubReady/.gitattributes
++--- SessionUnlockerForRoblox_AutoLaunch/.gitattributes	1970-01-01 00:00:00.000000000 +0000
+++++ SessionUnlockerForRoblox_GitHubReady/.gitattributes	2026-08-12 02:35:28.492068202 +0000
++@@ -0,0 +1,5 @@
+++* text=auto
+++*.cs text diff=csharp
+++*.sln text eol=crlf
+++*.csproj text eol=crlf
+++*.md text eol=lf
++diff -ruN '--exclude=README.md' '--exclude=CHANGES.md' '--exclude=TEST_CHECKLIST.md' SessionUnlockerForRoblox_AutoLaunch/.gitignore SessionUnlockerForRoblox_GitHubReady/.gitignore
++--- SessionUnlockerForRoblox_AutoLaunch/.gitignore	1970-01-01 00:00:00.000000000 +0000
+++++ SessionUnlockerForRoblox_GitHubReady/.gitignore	2026-08-12 02:35:28.491356825 +0000
++@@ -0,0 +1,14 @@
+++.vs/
+++[Bb]in/
+++[Oo]bj/
+++[Dd]ebug/
+++[Rr]elease/
+++*.user
+++*.suo
+++*.userosscache
+++*.sln.docstates
+++*.pdb
+++*.cache
+++*.log
+++packages/
+++TestResults/
++diff -ruN '--exclude=README.md' '--exclude=CHANGES.md' '--exclude=TEST_CHECKLIST.md' SessionUnlockerForRoblox_AutoLaunch/COMMIT_MESSAGE.txt SessionUnlockerForRoblox_GitHubReady/COMMIT_MESSAGE.txt
++--- SessionUnlockerForRoblox_AutoLaunch/COMMIT_MESSAGE.txt	1970-01-01 00:00:00.000000000 +0000
+++++ SessionUnlockerForRoblox_GitHubReady/COMMIT_MESSAGE.txt	2026-08-12 02:35:28.490665837 +0000
++@@ -0,0 +1 @@
+++Add guided Roblox multi-instance auto launch flow
+diff -ruN '--exclude=README.md' '--exclude=CHANGES.md' '--exclude=TEST_CHECKLIST.md' SessionUnlockerForRoblox_AutoLaunch/PR_DESCRIPTION.md SessionUnlockerForRoblox_GitHubReady/PR_DESCRIPTION.md
+--- SessionUnlockerForRoblox_AutoLaunch/PR_DESCRIPTION.md	1970-01-01 00:00:00.000000000 +0000
++++ SessionUnlockerForRoblox_GitHubReady/PR_DESCRIPTION.md	2026-08-12 02:35:28.490047018 +0000
+@@ -0,0 +1,46 @@
++## 변경 내용
++
++Roblox 멀티 인스턴스 실행 흐름을 사용자 중심의 2버튼 워크플로로 변경했습니다.
++
++기존에는 사용자가 첫 Roblox를 별도로 실행한 뒤 Unlocker에서 창을 선택해야 했습니다. 이번 변경으로 Unlocker 자체에서 첫 Roblox를 실행하고, 대상 창 선택 후 singleton Event 처리와 두 번째 Roblox 실행까지 자동으로 이어집니다.
++
++### 새 워크플로
++
++1. RobloxPlayerBeta.exe 자동 탐지 또는 직접 지정
++2. `1. 첫 Roblox 실행`
++3. `2. 대상 창 찾기` 후 첫 Roblox 창 클릭
++4. `ROBLOX_singletonEvent` 자동 처리
++5. 두 번째 RobloxPlayerBeta.exe 자동 실행
++6. 별도 PID 유지 여부 확인
++
++### 코드 변경
++
++- `MainForm.cs`
++  - 첫 Roblox 실행 단계 추가
++  - 이미 실행 중인 Roblox 중복 실행 방지
++  - 대상 선택 후 두 번째 실행 자동 연결
++  - 워크플로에 따른 버튼 상태 관리
++- `RobloxLaunchService.cs`
++  - `LaunchFirstAndObserve`
++  - `LaunchSecondAndObserve`
++  - 첫/두 번째 Player 모두 새 PID 감시
++- `MainForm.Designer.cs`
++  - 새 2버튼 주 흐름으로 UI 개편
++- Test Stub 및 진단 로그 유지
++
++### 문서
++
++- README 사용법 전면 수정
++- CHANGES 업데이트
++- TEST_CHECKLIST 업데이트
++- Release notes / upload guide 추가
++
++## 검증
++
++- 첫 Roblox 실행 경로
++- 대상 창 HWND/PID 식별
++- `ROBLOX_singletonEvent` 검색 및 Close
++- 두 번째 Roblox 별도 PID 감시
++- TestStub 통합 테스트 시나리오 포함
++
++> 실제 Roblox 동작은 Roblox 업데이트에 따라 달라질 수 있습니다.
+diff -ruN '--exclude=README.md' '--exclude=CHANGES.md' '--exclude=TEST_CHECKLIST.md' SessionUnlockerForRoblox_AutoLaunch/RELEASE_NOTES_v2.1.md SessionUnlockerForRoblox_GitHubReady/RELEASE_NOTES_v2.1.md
+--- SessionUnlockerForRoblox_AutoLaunch/RELEASE_NOTES_v2.1.md	1970-01-01 00:00:00.000000000 +0000
++++ SessionUnlockerForRoblox_GitHubReady/RELEASE_NOTES_v2.1.md	2026-08-12 02:35:28.489450831 +0000
+@@ -0,0 +1,39 @@
++# v2.1 - Guided Auto Multi Launch
++
++## 핵심 변경
++
++첫 번째 Roblox를 외부에서 미리 실행해야 했던 기존 흐름을 제거했습니다.
++
++이제 프로그램 하나에서 다음 순서로 진행됩니다.
++
++```text
++Roblox 경로 탐지/선택
++→ 1. 첫 Roblox 실행
++→ 2. 대상 창 찾기
++→ 첫 Roblox 창 클릭
++→ ROBLOX_singletonEvent 자동 제거
++→ 두 번째 Roblox 자동 실행
++→ 별도 PID 확인
++```
++
++## 주요 개선점
++
++- 첫 Roblox 직접 실행 버튼 추가
++- 이미 Roblox가 실행 중이면 중복 실행 방지
++- 첫 Roblox 창을 클릭하면 실제 PID/경로 자동 확인
++- Process Explorer 없이 Handle Table 분석
++- singletonEvent 처리 후 두 번째 Player 자동 실행
++- 첫/두 번째 Roblox PID 유지 여부 감시
++- 실패 시 두 번째 실행 재시도 버튼
++- 전체 종료 버튼 유지
++- README와 테스트 문서 전면 업데이트
++
++## 호환성
++
++- Windows x64
++- .NET Framework 4.7.2
++- Visual Studio 2022 권장
++
++## 참고
++
++Roblox 업데이트로 프로세스 또는 Named Object 동작이 변경되면 본 기능이 다시 작동하지 않을 수 있습니다.
+diff -ruN '--exclude=README.md' '--exclude=CHANGES.md' '--exclude=TEST_CHECKLIST.md' SessionUnlockerForRoblox_AutoLaunch/SessionUnlockerForRoblox/MainForm.Designer.cs SessionUnlockerForRoblox_GitHubReady/SessionUnlockerForRoblox/MainForm.Designer.cs
+--- SessionUnlockerForRoblox_AutoLaunch/SessionUnlockerForRoblox/MainForm.Designer.cs	2026-08-12 02:23:03.314195667 +0000
++++ SessionUnlockerForRoblox_GitHubReady/SessionUnlockerForRoblox/MainForm.Designer.cs	2026-08-12 02:33:02.820226430 +0000
+@@ -15,9 +15,8 @@
+         private Button btnAutoDetectExe;
+         private Label lblArgsTitle;
+         private TextBox txtLaunchArguments;
+-        private CheckBox chkAutoLaunch;
++        private Button btnLaunchFirst;
+         private Button btnSelectWindow;
+-        private Button btnRunAgain;
+         private Button btnLaunchSecond;
+         private Button btnKillRoblox;
+         private Label lblStatusText;
+@@ -47,9 +46,8 @@
+             this.btnAutoDetectExe = new Button();
+             this.lblArgsTitle = new Label();
+             this.txtLaunchArguments = new TextBox();
+-            this.chkAutoLaunch = new CheckBox();
++            this.btnLaunchFirst = new Button();
+             this.btnSelectWindow = new Button();
+-            this.btnRunAgain = new Button();
+             this.btnLaunchSecond = new Button();
+             this.btnKillRoblox = new Button();
+             this.lblStatusText = new Label();
+@@ -69,7 +67,7 @@
+             this.headerPanel.Dock = DockStyle.Top;
+             this.headerPanel.Location = new Point(0, 0);
+             this.headerPanel.Name = "headerPanel";
+-            this.headerPanel.Size = new Size(820, 62);
++            this.headerPanel.Size = new Size(840, 62);
+             //
+             // lblTitle
+             //
+@@ -88,8 +86,8 @@
+             this.lblDescription.ForeColor = Color.Gainsboro;
+             this.lblDescription.Location = new Point(22, 76);
+             this.lblDescription.Name = "lblDescription";
+-            this.lblDescription.Size = new Size(757, 34);
+-            this.lblDescription.Text = "첫 Roblox 창 선택 → ROBLOX_singletonEvent 제거 → 지정한 RobloxPlayerBeta.exe 직접 재실행 → 새 PID 자동 감시\r\n선택한 첫 Roblox의 실제 EXE 경로를 자동 반영하므로 버전 폴더가 바뀌어도 경로를 다시 잡을 수 있습니다.";
++            this.lblDescription.Size = new Size(770, 34);
++            this.lblDescription.Text = "실행 파일 확인 → 1. 첫 Roblox 실행 → 2. 대상 창 찾기 → singletonEvent 제거 → 두 번째 Roblox 자동 실행\r\n첫 Roblox를 별도로 실행할 필요 없이 이 프로그램 안에서 처음부터 끝까지 진행합니다.";
+             //
+             // lblExeTitle
+             //
+@@ -109,7 +107,7 @@
+             this.txtExePath.ForeColor = Color.Gainsboro;
+             this.txtExePath.Location = new Point(25, 150);
+             this.txtExePath.Name = "txtExePath";
+-            this.txtExePath.Size = new Size(535, 21);
++            this.txtExePath.Size = new Size(555, 21);
+             //
+             // btnBrowseExe
+             //
+@@ -118,7 +116,7 @@
+             this.btnBrowseExe.FlatStyle = FlatStyle.Flat;
+             this.btnBrowseExe.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+             this.btnBrowseExe.ForeColor = Color.White;
+-            this.btnBrowseExe.Location = new Point(570, 147);
++            this.btnBrowseExe.Location = new Point(590, 147);
+             this.btnBrowseExe.Name = "btnBrowseExe";
+             this.btnBrowseExe.Size = new Size(105, 28);
+             this.btnBrowseExe.Text = "실행 파일 선택";
+@@ -132,7 +130,7 @@
+             this.btnAutoDetectExe.FlatStyle = FlatStyle.Flat;
+             this.btnAutoDetectExe.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+             this.btnAutoDetectExe.ForeColor = Color.White;
+-            this.btnAutoDetectExe.Location = new Point(685, 147);
++            this.btnAutoDetectExe.Location = new Point(705, 147);
+             this.btnAutoDetectExe.Name = "btnAutoDetectExe";
+             this.btnAutoDetectExe.Size = new Size(105, 28);
+             this.btnAutoDetectExe.Text = "자동 탐지";
+@@ -157,50 +155,36 @@
+             this.txtLaunchArguments.ForeColor = Color.Gainsboro;
+             this.txtLaunchArguments.Location = new Point(120, 187);
+             this.txtLaunchArguments.Name = "txtLaunchArguments";
+-            this.txtLaunchArguments.Size = new Size(440, 22);
++            this.txtLaunchArguments.Size = new Size(690, 22);
+             //
+-            // chkAutoLaunch
++            // btnLaunchFirst
+             //
+-            this.chkAutoLaunch.AutoSize = true;
+-            this.chkAutoLaunch.Checked = true;
+-            this.chkAutoLaunch.CheckState = CheckState.Checked;
+-            this.chkAutoLaunch.Font = new Font("Segoe UI", 9F);
+-            this.chkAutoLaunch.ForeColor = Color.Gainsboro;
+-            this.chkAutoLaunch.Location = new Point(580, 188);
+-            this.chkAutoLaunch.Name = "chkAutoLaunch";
+-            this.chkAutoLaunch.Size = new Size(207, 19);
+-            this.chkAutoLaunch.Text = "핸들 제거 후 두 번째 자동 실행";
+-            this.chkAutoLaunch.UseVisualStyleBackColor = true;
++            this.btnLaunchFirst.BackColor = Color.FromArgb(0, 122, 204);
++            this.btnLaunchFirst.FlatAppearance.BorderSize = 0;
++            this.btnLaunchFirst.FlatStyle = FlatStyle.Flat;
++            this.btnLaunchFirst.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
++            this.btnLaunchFirst.ForeColor = Color.White;
++            this.btnLaunchFirst.Location = new Point(25, 228);
++            this.btnLaunchFirst.Name = "btnLaunchFirst";
++            this.btnLaunchFirst.Size = new Size(190, 46);
++            this.btnLaunchFirst.Text = "1. 첫 Roblox 실행";
++            this.btnLaunchFirst.UseVisualStyleBackColor = false;
++            this.btnLaunchFirst.Click += new System.EventHandler(this.btnLaunchFirst_Click);
+             //
+             // btnSelectWindow
+             //
+-            this.btnSelectWindow.BackColor = Color.FromArgb(0, 122, 204);
++            this.btnSelectWindow.BackColor = Color.FromArgb(104, 73, 163);
+             this.btnSelectWindow.FlatAppearance.BorderSize = 0;
+             this.btnSelectWindow.FlatStyle = FlatStyle.Flat;
+             this.btnSelectWindow.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+             this.btnSelectWindow.ForeColor = Color.White;
+-            this.btnSelectWindow.Location = new Point(25, 225);
++            this.btnSelectWindow.Location = new Point(225, 228);
+             this.btnSelectWindow.Name = "btnSelectWindow";
+-            this.btnSelectWindow.Size = new Size(185, 44);
+-            this.btnSelectWindow.Text = "1. 대상 창 찾기";
++            this.btnSelectWindow.Size = new Size(220, 46);
++            this.btnSelectWindow.Text = "2. 대상 창 찾기";
+             this.btnSelectWindow.UseVisualStyleBackColor = false;
+             this.btnSelectWindow.Click += new System.EventHandler(this.btnSelectWindow_Click);
+             //
+-            // btnRunAgain
+-            //
+-            this.btnRunAgain.BackColor = Color.FromArgb(75, 75, 78);
+-            this.btnRunAgain.Enabled = false;
+-            this.btnRunAgain.FlatAppearance.BorderSize = 0;
+-            this.btnRunAgain.FlatStyle = FlatStyle.Flat;
+-            this.btnRunAgain.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+-            this.btnRunAgain.ForeColor = Color.White;
+-            this.btnRunAgain.Location = new Point(220, 225);
+-            this.btnRunAgain.Name = "btnRunAgain";
+-            this.btnRunAgain.Size = new Size(185, 44);
+-            this.btnRunAgain.Text = "핸들 다시 처리";
+-            this.btnRunAgain.UseVisualStyleBackColor = false;
+-            this.btnRunAgain.Click += new System.EventHandler(this.btnRunAgain_Click);
+-            //
+             // btnLaunchSecond
+             //
+             this.btnLaunchSecond.BackColor = Color.FromArgb(34, 139, 94);
+@@ -209,10 +193,10 @@
+             this.btnLaunchSecond.FlatStyle = FlatStyle.Flat;
+             this.btnLaunchSecond.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+             this.btnLaunchSecond.ForeColor = Color.White;
+-            this.btnLaunchSecond.Location = new Point(415, 225);
++            this.btnLaunchSecond.Location = new Point(455, 228);
+             this.btnLaunchSecond.Name = "btnLaunchSecond";
+-            this.btnLaunchSecond.Size = new Size(185, 44);
+-            this.btnLaunchSecond.Text = "2. 두 번째 Roblox 실행";
++            this.btnLaunchSecond.Size = new Size(170, 46);
++            this.btnLaunchSecond.Text = "두 번째 다시 실행";
+             this.btnLaunchSecond.UseVisualStyleBackColor = false;
+             this.btnLaunchSecond.Click += new System.EventHandler(this.btnLaunchSecond_Click);
+             //
+@@ -223,9 +207,9 @@
+             this.btnKillRoblox.FlatStyle = FlatStyle.Flat;
+             this.btnKillRoblox.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+             this.btnKillRoblox.ForeColor = Color.White;
+-            this.btnKillRoblox.Location = new Point(610, 225);
++            this.btnKillRoblox.Location = new Point(635, 228);
+             this.btnKillRoblox.Name = "btnKillRoblox";
+-            this.btnKillRoblox.Size = new Size(180, 44);
++            this.btnKillRoblox.Size = new Size(175, 46);
+             this.btnKillRoblox.Text = "Roblox 모두 종료";
+             this.btnKillRoblox.UseVisualStyleBackColor = false;
+             this.btnKillRoblox.Click += new System.EventHandler(this.btnKillRoblox_Click);
+@@ -235,7 +219,7 @@
+             this.lblStatusText.AutoSize = true;
+             this.lblStatusText.Font = new Font("Segoe UI", 10F);
+             this.lblStatusText.ForeColor = Color.Gainsboro;
+-            this.lblStatusText.Location = new Point(22, 288);
++            this.lblStatusText.Location = new Point(22, 294);
+             this.lblStatusText.Name = "lblStatusText";
+             this.lblStatusText.Size = new Size(74, 19);
+             this.lblStatusText.Text = "현재 상태:";
+@@ -245,23 +229,23 @@
+             this.lblStatus.AutoSize = true;
+             this.lblStatus.Font = new Font("Segoe UI Semibold", 10F, FontStyle.Bold);
+             this.lblStatus.ForeColor = Color.Gray;
+-            this.lblStatus.Location = new Point(102, 288);
++            this.lblStatus.Location = new Point(102, 294);
+             this.lblStatus.Name = "lblStatus";
+             this.lblStatus.Size = new Size(50, 19);
+             this.lblStatus.Text = "대기 중";
+             //
+             // progressBar
+             //
+-            this.progressBar.Location = new Point(25, 315);
++            this.progressBar.Location = new Point(25, 321);
+             this.progressBar.Name = "progressBar";
+-            this.progressBar.Size = new Size(765, 10);
++            this.progressBar.Size = new Size(785, 10);
+             //
+             // lblTargetTitle
+             //
+             this.lblTargetTitle.AutoSize = true;
+             this.lblTargetTitle.Font = new Font("Segoe UI Semibold", 10F, FontStyle.Bold);
+             this.lblTargetTitle.ForeColor = Color.Gainsboro;
+-            this.lblTargetTitle.Location = new Point(22, 345);
++            this.lblTargetTitle.Location = new Point(22, 350);
+             this.lblTargetTitle.Name = "lblTargetTitle";
+             this.lblTargetTitle.Size = new Size(91, 19);
+             this.lblTargetTitle.Text = "선택한 대상";
+@@ -272,19 +256,19 @@
+             this.txtTargetInfo.BorderStyle = BorderStyle.FixedSingle;
+             this.txtTargetInfo.Font = new Font("Consolas", 9F);
+             this.txtTargetInfo.ForeColor = Color.Gainsboro;
+-            this.txtTargetInfo.Location = new Point(25, 370);
++            this.txtTargetInfo.Location = new Point(25, 375);
+             this.txtTargetInfo.Multiline = true;
+             this.txtTargetInfo.Name = "txtTargetInfo";
+             this.txtTargetInfo.ReadOnly = true;
+             this.txtTargetInfo.ScrollBars = ScrollBars.Vertical;
+-            this.txtTargetInfo.Size = new Size(765, 130);
++            this.txtTargetInfo.Size = new Size(785, 130);
+             //
+             // lblLogTitle
+             //
+             this.lblLogTitle.AutoSize = true;
+             this.lblLogTitle.Font = new Font("Segoe UI Semibold", 10F, FontStyle.Bold);
+             this.lblLogTitle.ForeColor = Color.Gainsboro;
+-            this.lblLogTitle.Location = new Point(22, 520);
++            this.lblLogTitle.Location = new Point(22, 525);
+             this.lblLogTitle.Name = "lblLogTitle";
+             this.lblLogTitle.Size = new Size(67, 19);
+             this.lblLogTitle.Text = "진행 로그";
+@@ -295,19 +279,19 @@
+             this.txtLog.BorderStyle = BorderStyle.FixedSingle;
+             this.txtLog.Font = new Font("Consolas", 9F);
+             this.txtLog.ForeColor = Color.Gainsboro;
+-            this.txtLog.Location = new Point(25, 545);
++            this.txtLog.Location = new Point(25, 550);
+             this.txtLog.Multiline = true;
+             this.txtLog.Name = "txtLog";
+             this.txtLog.ReadOnly = true;
+             this.txtLog.ScrollBars = ScrollBars.Vertical;
+-            this.txtLog.Size = new Size(765, 235);
++            this.txtLog.Size = new Size(785, 235);
+             //
+             // MainForm
+             //
+             this.AutoScaleDimensions = new SizeF(7F, 12F);
+             this.AutoScaleMode = AutoScaleMode.Font;
+             this.BackColor = Color.FromArgb(28, 28, 28);
+-            this.ClientSize = new Size(820, 805);
++            this.ClientSize = new Size(840, 810);
+             this.Controls.Add(this.txtLog);
+             this.Controls.Add(this.lblLogTitle);
+             this.Controls.Add(this.txtTargetInfo);
+@@ -317,9 +301,8 @@
+             this.Controls.Add(this.lblStatusText);
+             this.Controls.Add(this.btnKillRoblox);
+             this.Controls.Add(this.btnLaunchSecond);
+-            this.Controls.Add(this.btnRunAgain);
+             this.Controls.Add(this.btnSelectWindow);
+-            this.Controls.Add(this.chkAutoLaunch);
++            this.Controls.Add(this.btnLaunchFirst);
+             this.Controls.Add(this.txtLaunchArguments);
+             this.Controls.Add(this.lblArgsTitle);
+             this.Controls.Add(this.btnAutoDetectExe);
+diff -ruN '--exclude=README.md' '--exclude=CHANGES.md' '--exclude=TEST_CHECKLIST.md' SessionUnlockerForRoblox_AutoLaunch/SessionUnlockerForRoblox/MainForm.cs SessionUnlockerForRoblox_GitHubReady/SessionUnlockerForRoblox/MainForm.cs
+--- SessionUnlockerForRoblox_AutoLaunch/SessionUnlockerForRoblox/MainForm.cs	2026-08-12 02:22:22.807298238 +0000
++++ SessionUnlockerForRoblox_GitHubReady/SessionUnlockerForRoblox/MainForm.cs	2026-08-12 02:33:28.295250317 +0000
+@@ -40,7 +40,6 @@
+             txtLaunchArguments.Text = string.IsNullOrWhiteSpace(settings.LaunchArguments)
+                 ? "--app --rloc ko_kr --gloc ko_kr"
+                 : settings.LaunchArguments;
+-            chkAutoLaunch.Checked = settings.AutoLaunchAfterUnlock;
+ 
+             string configured = settings.RobloxExecutablePath;
+             if (RobloxExecutableLocator.IsValid(configured))
+@@ -53,9 +52,9 @@
+                 DetectExecutable(false);
+             }
+ 
+-            AppendLog("준비 완료. 첫 번째 Roblox 클라이언트를 실행한 뒤 '대상 창 찾기'로 게임 창을 선택하세요.");
+-            AppendLog("선택한 RobloxPlayerBeta.exe의 실제 경로를 자동으로 실행 경로에 반영합니다.");
+-            AppendLog("singletonEvent 제거 성공 후 자동 실행 옵션이 켜져 있으면 같은 EXE를 새 프로세스로 직접 실행합니다.");
++            AppendLog("준비 완료. 1) Roblox 실행 파일 확인 → 2) '1. 첫 Roblox 실행' → 3) '2. 대상 창 찾기' → 4) 두 번째 Roblox 자동 실행 순서입니다.");
++            AppendLog("'2. 대상 창 찾기'에서 첫 Roblox 게임 창을 클릭하면 singletonEvent 제거 후 두 번째 Player를 자동 실행합니다.");
++            UpdateWorkflowButtons();
+         }
+ 
+         private void MainForm_FormClosed(object sender, FormClosedEventArgs e)
+@@ -69,7 +68,7 @@
+         {
+             settings.RobloxExecutablePath = txtExePath.Text.Trim();
+             settings.LaunchArguments = txtLaunchArguments.Text;
+-            settings.AutoLaunchAfterUnlock = chkAutoLaunch.Checked;
++            settings.AutoLaunchAfterUnlock = true;
+             settings.Save();
+         }
+ 
+@@ -92,7 +91,7 @@
+                 if (!RobloxExecutableLocator.IsValid(dialog.FileName))
+                 {
+                     MessageBox.Show(
+-                        "파일명이 RobloxPlayerBeta.exe인 공식 Player 실행 파일을 선택해주세요.",
++                        "파일명이 RobloxPlayerBeta.exe인 Player 실행 파일을 선택해주세요.",
+                         "잘못된 실행 파일",
+                         MessageBoxButtons.OK,
+                         MessageBoxIcon.Warning);
+@@ -102,12 +101,14 @@
+                 txtExePath.Text = dialog.FileName;
+                 SaveSettings();
+                 AppendLog("Roblox 실행 파일 수동 지정: " + dialog.FileName);
++                UpdateWorkflowButtons();
+             }
+         }
+ 
+         private void btnAutoDetectExe_Click(object sender, EventArgs e)
+         {
+             DetectExecutable(true);
++            UpdateWorkflowButtons();
+         }
+ 
+         private void DetectExecutable(bool showMessage)
+@@ -120,8 +121,13 @@
+                 AppendLog("RobloxPlayerBeta.exe 자동 탐지: " + detected);
+ 
+                 if (showMessage)
+-                    MessageBox.Show("Roblox 실행 파일을 찾았습니다.\r\n\r\n" + detected,
+-                        "자동 탐지 완료", MessageBoxButtons.OK, MessageBoxIcon.Information);
++                {
++                    MessageBox.Show(
++                        "Roblox 실행 파일을 찾았습니다.\r\n\r\n" + detected,
++                        "자동 탐지 완료",
++                        MessageBoxButtons.OK,
++                        MessageBoxIcon.Information);
++                }
+             }
+             else if (showMessage)
+             {
+@@ -133,6 +139,79 @@
+             }
+         }
+ 
++        private async void btnLaunchFirst_Click(object sender, EventArgs e)
++        {
++            if (operationRunning)
++                return;
++
++            string executablePath = txtExePath.Text.Trim();
++            if (!RobloxExecutableLocator.IsValid(executablePath))
++            {
++                MessageBox.Show(
++                    "먼저 RobloxPlayerBeta.exe를 자동 탐지하거나 직접 지정해주세요.",
++                    "실행 파일 필요",
++                    MessageBoxButtons.OK,
++                    MessageBoxIcon.Warning);
++                return;
++            }
++
++            int[] existing = RobloxLaunchService.GetRobloxProcessIds();
++            if (existing.Length > 0)
++            {
++                MessageBox.Show(
++                    "RobloxPlayerBeta.exe가 이미 실행 중입니다.\r\n\r\n" +
++                    "첫 번째 Roblox가 맞다면 '2. 대상 창 찾기'를 사용하세요.\r\n" +
++                    "처음부터 다시 시작하려면 'Roblox 모두 종료'를 먼저 눌러주세요.",
++                    "Roblox가 이미 실행 중",
++                    MessageBoxButtons.OK,
++                    MessageBoxIcon.Information);
++                AppendLog("1번 실행 취소: Roblox가 이미 실행 중입니다. PID=" + string.Join(", ", existing));
++                UpdateWorkflowButtons();
++                return;
++            }
++
++            SaveSettings();
++            string firstLaunchArguments = txtLaunchArguments.Text;
++            operationRunning = true;
++            SetOperationButtons(false);
++            lblStatus.Text = "첫 Roblox 실행 중";
++            lblStatus.ForeColor = Color.Gold;
++            progressBar.Style = ProgressBarStyle.Marquee;
++            progressBar.MarqueeAnimationSpeed = 25;
++            AppendLog("1번 단계 시작: 첫 RobloxPlayerBeta.exe를 직접 실행합니다.");
++
++            RobloxLaunchResult result = await Task.Run(() =>
++                RobloxLaunchService.LaunchFirstAndObserve(executablePath, firstLaunchArguments, 8000));
++
++            foreach (string line in result.LogLines)
++                AppendLog(line);
++
++            progressBar.Style = ProgressBarStyle.Continuous;
++            progressBar.MarqueeAnimationSpeed = 0;
++            progressBar.Value = result.Success ? 100 : 0;
++            operationRunning = false;
++            SetOperationButtons(true);
++
++            if (result.Success)
++            {
++                lblStatus.Text = "첫 Roblox 실행 완료";
++                lblStatus.ForeColor = Color.FromArgb(138, 221, 122);
++                AppendLog("첫 Roblox 실행 확인: PID=" + result.DetectedRobloxProcessId);
++                AppendLog("다음 단계: '2. 대상 창 찾기'를 누르고 방금 열린 Roblox 창을 클릭하세요.");
++                UpdateWorkflowButtons();
++                return;
++            }
++
++            lblStatus.Text = "첫 Roblox 실행 실패";
++            lblStatus.ForeColor = Color.IndianRed;
++            MessageBox.Show(
++                (result.ErrorMessage ?? "첫 RobloxPlayerBeta.exe 실행을 확인하지 못했습니다.") +
++                "\r\n\r\n진행 로그를 확인해주세요.",
++                "첫 Roblox 실행 실패",
++                MessageBoxButtons.OK,
++                MessageBoxIcon.Warning);
++        }
++
+         private void btnSelectWindow_Click(object sender, EventArgs e)
+         {
+             if (operationRunning)
+@@ -142,6 +221,16 @@
+                 return;
+             }
+ 
++            if (RobloxLaunchService.GetRobloxProcessIds().Length == 0)
++            {
++                MessageBox.Show(
++                    "실행 중인 RobloxPlayerBeta.exe가 없습니다.\r\n\r\n먼저 '1. 첫 Roblox 실행'을 눌러주세요.",
++                    "첫 Roblox 필요",
++                    MessageBoxButtons.OK,
++                    MessageBoxIcon.Information);
++                return;
++            }
++
+             if (selectionArmed)
+             {
+                 CancelWindowSelection("대상 선택이 취소되었습니다.");
+@@ -155,14 +244,14 @@
+             btnLaunchSecond.Enabled = false;
+ 
+             btnSelectWindow.Text = "선택 취소";
+-            lblStatus.Text = "Roblox 창을 클릭하세요";
++            lblStatus.Text = "첫 Roblox 창을 클릭하세요";
+             lblStatus.ForeColor = Color.Gold;
+             Cursor = Cursors.Cross;
+ 
+             lastLeftButtonDown = IsLeftButtonDown();
+             selectionTimer.Start();
+ 
+-            AppendLog("대상 선택 모드 시작: 다음 클릭의 최상위 창 HWND/PID를 가져옵니다.");
++            AppendLog("2번 단계 시작: 다음에 클릭하는 최상위 창의 HWND/PID를 가져옵니다.");
+         }
+ 
+         private void SelectionTimer_Tick(object sender, EventArgs e)
+@@ -182,7 +271,7 @@
+                         root = hwnd;
+ 
+                     if (root == Handle)
+-                        AppendLog("현재 도구 창이 선택되었습니다. Roblox 창을 클릭해주세요.");
++                        AppendLog("현재 도구 창이 선택되었습니다. 첫 Roblox 게임 창을 클릭해주세요.");
+                     else
+                         CaptureWindow(root);
+                 }
+@@ -196,7 +285,7 @@
+             selectionTimer.Stop();
+             selectionArmed = false;
+             Cursor = Cursors.Default;
+-            btnSelectWindow.Text = "대상 창 찾기";
++            btnSelectWindow.Text = "2. 대상 창 찾기";
+ 
+             if (hwnd == IntPtr.Zero)
+             {
+@@ -250,19 +339,16 @@
+                     "선택한 창은 RobloxPlayerBeta.exe가 아닙니다.\r\n\r\n" +
+                     "선택된 프로세스: " + processName + ".exe\r\n" +
+                     "첫 번째 Roblox 게임 창 자체를 클릭해주세요.");
++                selectedProcessId = 0;
++                UpdateWorkflowButtons();
+                 return;
+             }
+ 
+-            // 사용자가 클릭한 실제 Player 경로를 가장 신뢰한다.
+             if (RobloxExecutableLocator.IsValid(processPath))
+             {
+                 txtExePath.Text = processPath;
+                 SaveSettings();
+-                AppendLog("선택한 첫 Roblox의 실행 경로를 자동 적용했습니다: " + processPath);
+-            }
+-            else
+-            {
+-                AppendLog("선택한 프로세스 경로를 실행 파일로 자동 적용하지 못했습니다: " + processPath);
++                AppendLog("선택한 첫 Roblox의 실제 실행 경로를 자동 적용했습니다: " + processPath);
+             }
+ 
+             await RunHandleOperationAsync();
+@@ -277,11 +363,11 @@
+             SetOperationButtons(false);
+             progressBar.Style = ProgressBarStyle.Marquee;
+             progressBar.MarqueeAnimationSpeed = 25;
+-            lblStatus.Text = "핸들 분석 중";
++            lblStatus.Text = "멀티 준비 중";
+             lblStatus.ForeColor = Color.Gold;
+ 
+             uint pid = selectedProcessId;
+-            AppendLog("대상 PID " + pid + "의 시스템 핸들 테이블을 분석합니다.");
++            AppendLog("선택 PID " + pid + "의 시스템 핸들 테이블을 분석합니다.");
+             AppendLog("Event 객체 중 '" + SingletonEventName + "' 이름을 가진 핸들만 닫습니다.");
+ 
+             HandleCloseResult result = await Task.Run(() =>
+@@ -301,52 +387,35 @@
+                 "개 / 닫기 성공 " + result.ClosedHandleCount + "개");
+ 
+             singletonWasClosed = result.Success;
++            operationRunning = false;
++            SetOperationButtons(true);
+ 
+-            if (result.Success)
++            if (!result.Success)
+             {
+-                lblStatus.Text = "멀티 준비 완료";
+-                lblStatus.ForeColor = Color.FromArgb(138, 221, 122);
+-                AppendLog("singletonEvent 제거 완료. 첫 번째 Roblox 프로세스는 그대로 유지합니다.");
+-                btnLaunchSecond.Enabled = true;
+-
+-                operationRunning = false;
+-                SetOperationButtons(true);
+-
+-                if (chkAutoLaunch.Checked)
+-                {
+-                    AppendLog("자동 실행 옵션이 켜져 있어 두 번째 Roblox 직접 실행을 시작합니다.");
+-                    await LaunchSecondAsync();
+-                }
+-                else
+-                {
+-                    MessageBox.Show(
+-                        "ROBLOX_singletonEvent 핸들을 닫았습니다.\r\n\r\n" +
+-                        "'두 번째 Roblox 실행' 버튼으로 선택한 RobloxPlayerBeta.exe를 직접 실행할 수 있습니다.",
+-                        "멀티 준비 완료",
+-                        MessageBoxButtons.OK,
+-                        MessageBoxIcon.Information);
+-                }
++                lblStatus.Text = "멀티 준비 실패";
++                lblStatus.ForeColor = Color.IndianRed;
++                MessageBox.Show(
++                    result.ErrorMessage ?? "ROBLOX_singletonEvent를 처리하지 못했습니다.",
++                    "처리 실패",
++                    MessageBoxButtons.OK,
++                    MessageBoxIcon.Warning);
+                 return;
+             }
+ 
+-            lblStatus.Text = "처리 실패";
+-            lblStatus.ForeColor = Color.IndianRed;
+-            operationRunning = false;
+-            SetOperationButtons(true);
++            lblStatus.Text = "멀티 준비 완료";
++            lblStatus.ForeColor = Color.FromArgb(138, 221, 122);
++            AppendLog("ROBLOX_singletonEvent 제거 완료. 첫 Roblox는 그대로 유지합니다.");
++            AppendLog("마지막 단계: 두 번째 Roblox를 자동 실행합니다.");
+ 
+-            MessageBox.Show(
+-                result.ErrorMessage ?? "핸들을 처리하지 못했습니다.",
+-                "처리 실패",
+-                MessageBoxButtons.OK,
+-                MessageBoxIcon.Warning);
++            await LaunchSecondAsync(true);
+         }
+ 
+         private async void btnLaunchSecond_Click(object sender, EventArgs e)
+         {
+-            await LaunchSecondAsync();
++            await LaunchSecondAsync(false);
+         }
+ 
+-        private async Task LaunchSecondAsync()
++        private async Task LaunchSecondAsync(bool automatic)
+         {
+             if (operationRunning)
+                 return;
+@@ -354,7 +423,7 @@
+             if (!singletonWasClosed)
+             {
+                 MessageBox.Show(
+-                    "먼저 첫 번째 Roblox 창을 선택해서 ROBLOX_singletonEvent 제거를 완료해주세요.",
++                    "먼저 '2. 대상 창 찾기'로 첫 Roblox 창을 선택해 멀티 준비를 완료해주세요.",
+                     "멀티 준비 필요",
+                     MessageBoxButtons.OK,
+                     MessageBoxIcon.Information);
+@@ -363,7 +432,7 @@
+ 
+             if (!IsSelectedRobloxAlive())
+             {
+-                SetError("첫 번째 Roblox 프로세스가 이미 종료되었습니다. 다시 실행하고 대상을 선택해주세요.");
++                SetError("첫 번째 Roblox 프로세스가 종료되었습니다. 1번부터 다시 진행해주세요.");
+                 return;
+             }
+ 
+@@ -371,7 +440,7 @@
+             if (!RobloxExecutableLocator.IsValid(executablePath))
+             {
+                 MessageBox.Show(
+-                    "올바른 RobloxPlayerBeta.exe를 먼저 선택해주세요.",
++                    "올바른 RobloxPlayerBeta.exe를 먼저 지정해주세요.",
+                     "실행 파일 필요",
+                     MessageBoxButtons.OK,
+                     MessageBoxIcon.Warning);
+@@ -379,18 +448,17 @@
+             }
+ 
+             SaveSettings();
++            string secondLaunchArguments = txtLaunchArguments.Text;
+             operationRunning = true;
+             SetOperationButtons(false);
+-            lblStatus.Text = "두 번째 Roblox 실행/감시 중";
++            lblStatus.Text = automatic ? "두 번째 Roblox 자동 실행 중" : "두 번째 Roblox 재실행 중";
+             lblStatus.ForeColor = Color.Gold;
+             progressBar.Style = ProgressBarStyle.Marquee;
+             progressBar.MarqueeAnimationSpeed = 25;
+ 
+             int firstPid = (int)selectedProcessId;
+-            string args = txtLaunchArguments.Text;
+-
+             RobloxLaunchResult launchResult = await Task.Run(() =>
+-                RobloxLaunchService.LaunchAndObserve(executablePath, args, firstPid, 8000));
++                RobloxLaunchService.LaunchSecondAndObserve(executablePath, secondLaunchArguments, firstPid, 8000));
+ 
+             foreach (string line in launchResult.LogLines)
+                 AppendLog(line);
+@@ -398,60 +466,35 @@
+             progressBar.Style = ProgressBarStyle.Continuous;
+             progressBar.MarqueeAnimationSpeed = 0;
+             progressBar.Value = launchResult.Success ? 100 : 0;
++            operationRunning = false;
++            SetOperationButtons(true);
+ 
+             if (launchResult.Success)
+             {
+-                lblStatus.Text = "두 번째 Roblox PID 확인";
++                lblStatus.Text = "멀티 실행 완료";
+                 lblStatus.ForeColor = Color.FromArgb(138, 221, 122);
+-                AppendLog("멀티 프로세스 생성 성공: 첫 PID=" + firstPid + ", 두 번째 PID=" + launchResult.DetectedRobloxProcessId);
++                AppendLog("완료: 첫 PID=" + firstPid + ", 두 번째 PID=" + launchResult.DetectedRobloxProcessId);
+ 
+                 MessageBox.Show(
+-                    "두 번째 RobloxPlayerBeta.exe가 별도 PID로 실행된 것을 확인했습니다.\r\n\r\n" +
++                    "두 개의 RobloxPlayerBeta.exe가 별도 PID로 실행된 것을 확인했습니다.\r\n\r\n" +
+                     "첫 번째 PID: " + firstPid + "\r\n" +
+-                    "두 번째 PID: " + launchResult.DetectedRobloxProcessId + "\r\n\r\n" +
+-                    "주의: 직접 EXE 실행은 브라우저의 두 번째 계정 로그인/게임 참가 인증 정보를 자동으로 넘기지는 않습니다.",
+-                    "두 번째 프로세스 확인",
++                    "두 번째 PID: " + launchResult.DetectedRobloxProcessId,
++                    "멀티 실행 완료",
+                     MessageBoxButtons.OK,
+                     MessageBoxIcon.Information);
+-            }
+-            else
+-            {
+-                lblStatus.Text = "두 번째 PID 생성 실패";
+-                lblStatus.ForeColor = Color.IndianRed;
+-                AppendLog("직접 실행으로 별도 RobloxPlayerBeta PID를 유지하지 못했습니다.");
+-
+-                MessageBox.Show(
+-                    (launchResult.ErrorMessage ?? "두 번째 RobloxPlayerBeta를 확인하지 못했습니다.") +
+-                    "\r\n\r\n진행 로그에서 RobloxPlayerLauncher/Installer 또는 생성 후 종료된 PID가 있는지 확인해주세요.",
+-                    "자동 실행 결과",
+-                    MessageBoxButtons.OK,
+-                    MessageBoxIcon.Warning);
+-            }
+-
+-            operationRunning = false;
+-            SetOperationButtons(true);
+-        }
+-
+-        private async void btnRunAgain_Click(object sender, EventArgs e)
+-        {
+-            if (selectedProcessId == 0)
+-            {
+-                MessageBox.Show("먼저 '대상 창 찾기'로 Roblox 창을 선택해주세요.", "대상 없음",
+-                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+                 return;
+             }
+ 
+-            if (!IsSelectedRobloxAlive())
+-            {
+-                SetError("선택했던 Roblox 프로세스가 종료되었습니다. 대상을 다시 선택해주세요.");
+-                selectedProcessId = 0;
+-                btnRunAgain.Enabled = false;
+-                btnLaunchSecond.Enabled = false;
+-                singletonWasClosed = false;
+-                return;
+-            }
++            lblStatus.Text = "두 번째 Roblox 실행 실패";
++            lblStatus.ForeColor = Color.IndianRed;
++            AppendLog("두 번째 RobloxPlayerBeta를 별도 PID로 유지하지 못했습니다.");
+ 
+-            await RunHandleOperationAsync();
++            MessageBox.Show(
++                (launchResult.ErrorMessage ?? "두 번째 RobloxPlayerBeta를 확인하지 못했습니다.") +
++                "\r\n\r\n'두 번째 다시 실행'으로 재시도하거나 진행 로그를 확인해주세요.",
++                "두 번째 Roblox 실행 실패",
++                MessageBoxButtons.OK,
++                MessageBoxIcon.Warning);
+         }
+ 
+         private bool IsSelectedRobloxAlive()
+@@ -477,6 +520,7 @@
+             {
+                 MessageBox.Show("현재 실행 중인 RobloxPlayerBeta.exe가 없습니다.", "Roblox 종료",
+                     MessageBoxButtons.OK, MessageBoxIcon.Information);
++                UpdateWorkflowButtons();
+                 return;
+             }
+ 
+@@ -506,10 +550,12 @@
+             selectedProcessId = 0;
+             selectedWindow = IntPtr.Zero;
+             singletonWasClosed = false;
+-            btnRunAgain.Enabled = false;
+-            btnLaunchSecond.Enabled = false;
+             txtTargetInfo.Clear();
++            progressBar.Value = 0;
++            lblStatus.Text = "대기 중";
++            lblStatus.ForeColor = Color.Gray;
+             AppendLog("Roblox 종료 요청: 성공 " + killed + "개, 실패 " + failed + "개");
++            UpdateWorkflowButtons();
+ 
+             MessageBox.Show(
+                 "종료 성공: " + killed + "개\r\n종료 실패: " + failed + "개",
+@@ -520,14 +566,24 @@
+ 
+         private void SetOperationButtons(bool enabled)
+         {
+-            btnSelectWindow.Enabled = enabled;
+-            btnRunAgain.Enabled = enabled && selectedProcessId != 0;
+-            btnKillRoblox.Enabled = enabled;
+             btnBrowseExe.Enabled = enabled;
+             btnAutoDetectExe.Enabled = enabled;
++            btnLaunchFirst.Enabled = enabled && RobloxExecutableLocator.IsValid(txtExePath.Text.Trim());
++            btnSelectWindow.Enabled = enabled;
+             btnLaunchSecond.Enabled = enabled && singletonWasClosed && selectedProcessId != 0;
++            btnKillRoblox.Enabled = enabled;
+             txtLaunchArguments.Enabled = enabled;
+-            chkAutoLaunch.Enabled = enabled;
++        }
++
++        private void UpdateWorkflowButtons()
++        {
++            if (operationRunning)
++                return;
++
++            btnLaunchFirst.Enabled = RobloxExecutableLocator.IsValid(txtExePath.Text.Trim());
++            btnSelectWindow.Enabled = RobloxLaunchService.GetRobloxProcessIds().Length > 0;
++            btnLaunchSecond.Enabled = singletonWasClosed && selectedProcessId != 0 && IsSelectedRobloxAlive();
++            btnKillRoblox.Enabled = true;
+         }
+ 
+         private void CancelWindowSelection(string message)
+@@ -535,10 +591,11 @@
+             selectionArmed = false;
+             selectionTimer.Stop();
+             Cursor = Cursors.Default;
+-            btnSelectWindow.Text = "대상 창 찾기";
++            btnSelectWindow.Text = "2. 대상 창 찾기";
+             lblStatus.Text = "대기 중";
+             lblStatus.ForeColor = Color.Gray;
+             AppendLog(message);
++            UpdateWorkflowButtons();
+         }
+ 
+         private void SetError(string message)
+diff -ruN '--exclude=README.md' '--exclude=CHANGES.md' '--exclude=TEST_CHECKLIST.md' SessionUnlockerForRoblox_AutoLaunch/SessionUnlockerForRoblox/RobloxLaunchService.cs SessionUnlockerForRoblox_GitHubReady/SessionUnlockerForRoblox/RobloxLaunchService.cs
+--- SessionUnlockerForRoblox_AutoLaunch/SessionUnlockerForRoblox/RobloxLaunchService.cs	2026-08-12 02:21:25.548676027 +0000
++++ SessionUnlockerForRoblox_GitHubReady/SessionUnlockerForRoblox/RobloxLaunchService.cs	2026-08-12 02:31:13.269783535 +0000
+@@ -25,12 +25,40 @@
+             "RobloxPlayerInstaller"
+         };
+ 
++        public static RobloxLaunchResult LaunchFirstAndObserve(
++            string executablePath,
++            string arguments,
++            int observationMilliseconds)
++        {
++            return LaunchAndObserveInternal(executablePath, arguments, 0, observationMilliseconds, false);
++        }
++
++        public static RobloxLaunchResult LaunchSecondAndObserve(
++            string executablePath,
++            string arguments,
++            int firstRobloxPid,
++            int observationMilliseconds)
++        {
++            return LaunchAndObserveInternal(executablePath, arguments, firstRobloxPid, observationMilliseconds, true);
++        }
++
++        // 기존 호출명과의 호환성을 유지한다.
+         public static RobloxLaunchResult LaunchAndObserve(
+             string executablePath,
+             string arguments,
+             int firstRobloxPid,
+             int observationMilliseconds)
+         {
++            return LaunchSecondAndObserve(executablePath, arguments, firstRobloxPid, observationMilliseconds);
++        }
++
++        private static RobloxLaunchResult LaunchAndObserveInternal(
++            string executablePath,
++            string arguments,
++            int firstRobloxPid,
++            int observationMilliseconds,
++            bool requireNewPid)
++        {
+             RobloxLaunchResult result = new RobloxLaunchResult();
+ 
+             if (!RobloxExecutableLocator.IsValid(executablePath))
+@@ -95,23 +123,29 @@
+                         if (observedEvents.Add(eventKey))
+                             result.LogLines.Add("새 프로세스 감지: " + processName + ".exe PID=" + pid);
+ 
+-                        if (processName.Equals("RobloxPlayerBeta", StringComparison.OrdinalIgnoreCase) &&
+-                            pid != firstRobloxPid && !baselineRoblox.Contains(pid))
++                        if (!processName.Equals("RobloxPlayerBeta", StringComparison.OrdinalIgnoreCase))
++                            continue;
++
++                        bool isCandidate = requireNewPid
++                            ? pid != firstRobloxPid && !baselineRoblox.Contains(pid)
++                            : !baselineRoblox.Contains(pid);
++
++                        if (!isCandidate)
++                            continue;
++
++                        if (candidatePid == 0)
+                         {
+-                            if (candidatePid == 0)
+-                            {
+-                                candidatePid = pid;
+-                                candidateFirstSeen = DateTime.UtcNow;
+-                            }
+-                            else if (candidatePid == pid && (DateTime.UtcNow - candidateFirstSeen).TotalMilliseconds >= 1200)
++                            candidatePid = pid;
++                            candidateFirstSeen = DateTime.UtcNow;
++                        }
++                        else if (candidatePid == pid && (DateTime.UtcNow - candidateFirstSeen).TotalMilliseconds >= 1200)
++                        {
++                            if (IsProcessAlive(pid))
+                             {
+-                                if (IsProcessAlive(pid))
+-                                {
+-                                    result.Success = true;
+-                                    result.DetectedRobloxProcessId = pid;
+-                                    result.LogLines.Add("두 번째 RobloxPlayerBeta가 1.2초 이상 유지됨: PID=" + pid);
+-                                    return result;
+-                                }
++                                result.Success = true;
++                                result.DetectedRobloxProcessId = pid;
++                                result.LogLines.Add((requireNewPid ? "두 번째" : "첫 번째") + " RobloxPlayerBeta가 1.2초 이상 유지됨: PID=" + pid);
++                                return result;
+                             }
+                         }
+                     }
+@@ -121,7 +155,7 @@
+                 {
+                     string exitKey = "EXIT:" + candidatePid;
+                     if (observedEvents.Add(exitKey))
+-                        result.LogLines.Add("두 번째 RobloxPlayerBeta 후보가 생성 후 종료됨: PID=" + candidatePid);
++                        result.LogLines.Add("RobloxPlayerBeta 후보가 생성 후 종료됨: PID=" + candidatePid);
+                     candidatePid = 0;
+                     candidateFirstSeen = DateTime.MinValue;
+                 }
+@@ -130,21 +164,28 @@
+             }
+ 
+             HashSet<int> finalRoblox = new HashSet<int>(GetProcessIds("RobloxPlayerBeta"));
+-            List<int> newFinal = finalRoblox.Where(pid => !baselineRoblox.Contains(pid) && pid != firstRobloxPid).ToList();
++            List<int> newFinal = finalRoblox.Where(pid => !baselineRoblox.Contains(pid) && (!requireNewPid || pid != firstRobloxPid)).ToList();
+ 
+             if (newFinal.Count > 0)
+             {
+                 result.Success = true;
+                 result.DetectedRobloxProcessId = newFinal[0];
+-                result.LogLines.Add("감시 종료 시 두 번째 RobloxPlayerBeta 확인: PID=" + newFinal[0]);
++                result.LogLines.Add("감시 종료 시 새 RobloxPlayerBeta 확인: PID=" + newFinal[0]);
+                 return result;
+             }
+ 
+-            result.ErrorMessage = "두 번째 RobloxPlayerBeta.exe가 새 PID로 유지되지 않았습니다.";
++            result.ErrorMessage = requireNewPid
++                ? "두 번째 RobloxPlayerBeta.exe가 새 PID로 유지되지 않았습니다."
++                : "첫 번째 RobloxPlayerBeta.exe가 새 PID로 유지되지 않았습니다.";
+             result.LogLines.Add(result.ErrorMessage);
+             return result;
+         }
+ 
++        public static int[] GetRobloxProcessIds()
++        {
++            return GetProcessIds("RobloxPlayerBeta");
++        }
++
+         private static int[] GetProcessIds(string processName)
+         {
+             Process[] processes = Process.GetProcessesByName(processName);
+diff -ruN '--exclude=README.md' '--exclude=CHANGES.md' '--exclude=TEST_CHECKLIST.md' SessionUnlockerForRoblox_AutoLaunch/UPLOAD_GUIDE.md SessionUnlockerForRoblox_GitHubReady/UPLOAD_GUIDE.md
+--- SessionUnlockerForRoblox_AutoLaunch/UPLOAD_GUIDE.md	1970-01-01 00:00:00.000000000 +0000
++++ SessionUnlockerForRoblox_GitHubReady/UPLOAD_GUIDE.md	2026-08-12 02:35:28.488708928 +0000
+@@ -0,0 +1,81 @@
++# 기존 GitHub 저장소 업로드 가이드
++
++대상 저장소:
++
++```text
++ko9ma7/Session-Unlocker-for-Roblox
++```
++
++이 폴더의 파일들은 저장소 루트에 그대로 덮어쓸 수 있도록 구성되어 있습니다.
++
++## 권장 방법 - 새 브랜치 후 업로드
++
++기존 저장소를 로컬에 clone한 상태에서 이 패키지의 파일을 저장소 루트에 덮어씁니다.
++
++그 다음:
++
++```bash
++git status
++git checkout -b feature/guided-auto-multi-launch
++git add README.md CHANGES.md TEST_CHECKLIST.md UPLOAD_GUIDE.md RELEASE_NOTES_v2.1.md PR_DESCRIPTION.md COMMIT_MESSAGE.txt SessionUnlockerForRoblox.sln SessionUnlockerForRoblox RobloxPlayerBeta.TestStub .gitignore .gitattributes
++git commit -F COMMIT_MESSAGE.txt
++git push -u origin feature/guided-auto-multi-launch
++```
++
++GitHub에서 Pull Request를 만들 때 `PR_DESCRIPTION.md`의 내용을 본문으로 사용할 수 있습니다.
++
++## master에 직접 반영하는 경우
++
++저장소 정책상 직접 push가 허용되고 별도 브랜치가 필요 없다면:
++
++```bash
++git status
++git add README.md CHANGES.md TEST_CHECKLIST.md UPLOAD_GUIDE.md RELEASE_NOTES_v2.1.md PR_DESCRIPTION.md COMMIT_MESSAGE.txt SessionUnlockerForRoblox.sln SessionUnlockerForRoblox RobloxPlayerBeta.TestStub .gitignore .gitattributes
++git commit -F COMMIT_MESSAGE.txt
++git push origin master
++```
++
++## GitHub 웹에서 직접 업로드하는 경우
++
++1. 저장소의 `Add file` → `Upload files`
++2. 기존 파일을 새 파일로 교체
++3. 다음 새 문서 추가
++   - `CHANGES.md`
++   - `TEST_CHECKLIST.md`
++   - `UPLOAD_GUIDE.md`
++   - `RELEASE_NOTES_v2.1.md`
++   - `PR_DESCRIPTION.md`
++4. `SessionUnlockerForRoblox/`의 변경된 소스 업로드
++5. `RobloxPlayerBeta.TestStub/` 폴더 추가
++6. Commit message는 `COMMIT_MESSAGE.txt` 사용
++
++## 업로드 전 확인
++
++```text
++SessionUnlockerForRoblox.sln
++SessionUnlockerForRoblox/MainForm.cs
++SessionUnlockerForRoblox/MainForm.Designer.cs
++SessionUnlockerForRoblox/RobloxLaunchService.cs
++SessionUnlockerForRoblox/RobloxHandleService.cs
++SessionUnlockerForRoblox/RobloxExecutableLocator.cs
++README.md
++CHANGES.md
++TEST_CHECKLIST.md
++```
++
++이 파일들이 모두 포함됐는지 확인하세요.
++
++## 빌드 산출물은 업로드하지 않음
++
++다음 폴더/파일은 Git에 올리지 않습니다.
++
++```text
++.vs/
++bin/
++obj/
++*.user
++*.suo
++*.pdb
++```
++
++`.gitignore`에 포함되어 있습니다.
