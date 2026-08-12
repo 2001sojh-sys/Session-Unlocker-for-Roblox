@@ -316,5 +316,4 @@ Roblox 업데이트에 따라 멀티 인스턴스 처리 방식이 바뀔 수 �
 
 ## 개발자
 
-- 도금설계자의 비밀공간
 - Original repository: `ko9ma7/Session-Unlocker-for-Roblox`
