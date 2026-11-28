@@ -30,19 +30,31 @@ namespace SessionUnlockerForRoblox
             string arguments,
             int observationMilliseconds)
         {
-            return LaunchAndObserveInternal(executablePath, arguments, 0, observationMilliseconds, false);
+            return LaunchAndObserveInternal(executablePath, arguments, new int[0], 1, observationMilliseconds);
         }
 
+        // 이미 실행 중인 Roblox PID 목록(knownPids)과 겹치지 않는 새 PID를 찾는다.
+        // instanceNumber: 이번에 실행하는 Roblox가 몇 번째인지 (2, 3, ...)
+        public static RobloxLaunchResult LaunchNextAndObserve(
+            string executablePath,
+            string arguments,
+            IEnumerable<int> knownPids,
+            int instanceNumber,
+            int observationMilliseconds)
+        {
+            return LaunchAndObserveInternal(executablePath, arguments, knownPids, instanceNumber, observationMilliseconds);
+        }
+
+        // 기존 호출명과의 호환성을 유지한다.
         public static RobloxLaunchResult LaunchSecondAndObserve(
             string executablePath,
             string arguments,
             int firstRobloxPid,
             int observationMilliseconds)
         {
-            return LaunchAndObserveInternal(executablePath, arguments, firstRobloxPid, observationMilliseconds, true);
+            return LaunchNextAndObserve(executablePath, arguments, new[] { firstRobloxPid }, 2, observationMilliseconds);
         }
 
-        // 기존 호출명과의 호환성을 유지한다.
         public static RobloxLaunchResult LaunchAndObserve(
             string executablePath,
             string arguments,
@@ -52,13 +64,28 @@ namespace SessionUnlockerForRoblox
             return LaunchSecondAndObserve(executablePath, arguments, firstRobloxPid, observationMilliseconds);
         }
 
+        public static string OrdinalKo(int number)
+        {
+            switch (number)
+            {
+                case 1: return "첫 번째";
+                case 2: return "두 번째";
+                case 3: return "세 번째";
+                case 4: return "네 번째";
+                case 5: return "다섯 번째";
+                default: return number + "번째";
+            }
+        }
+
         private static RobloxLaunchResult LaunchAndObserveInternal(
             string executablePath,
             string arguments,
-            int firstRobloxPid,
-            int observationMilliseconds,
-            bool requireNewPid)
+            IEnumerable<int> knownPids,
+            int instanceNumber,
+            int observationMilliseconds)
         {
+            HashSet<int> known = new HashSet<int>(knownPids ?? new int[0]);
+            string ordinal = OrdinalKo(instanceNumber);
             RobloxLaunchResult result = new RobloxLaunchResult();
 
             if (!RobloxExecutableLocator.IsValid(executablePath))
@@ -126,9 +153,7 @@ namespace SessionUnlockerForRoblox
                         if (!processName.Equals("RobloxPlayerBeta", StringComparison.OrdinalIgnoreCase))
                             continue;
 
-                        bool isCandidate = requireNewPid
-                            ? pid != firstRobloxPid && !baselineRoblox.Contains(pid)
-                            : !baselineRoblox.Contains(pid);
+                        bool isCandidate = !baselineRoblox.Contains(pid) && !known.Contains(pid);
 
                         if (!isCandidate)
                             continue;
@@ -144,7 +169,7 @@ namespace SessionUnlockerForRoblox
                             {
                                 result.Success = true;
                                 result.DetectedRobloxProcessId = pid;
-                                result.LogLines.Add((requireNewPid ? "두 번째" : "첫 번째") + " RobloxPlayerBeta가 1.2초 이상 유지됨: PID=" + pid);
+                                result.LogLines.Add(ordinal + " RobloxPlayerBeta가 1.2초 이상 유지됨: PID=" + pid);
                                 return result;
                             }
                         }
@@ -164,7 +189,7 @@ namespace SessionUnlockerForRoblox
             }
 
             HashSet<int> finalRoblox = new HashSet<int>(GetProcessIds("RobloxPlayerBeta"));
-            List<int> newFinal = finalRoblox.Where(pid => !baselineRoblox.Contains(pid) && (!requireNewPid || pid != firstRobloxPid)).ToList();
+            List<int> newFinal = finalRoblox.Where(pid => !baselineRoblox.Contains(pid) && !known.Contains(pid)).ToList();
 
             if (newFinal.Count > 0)
             {
@@ -174,9 +199,7 @@ namespace SessionUnlockerForRoblox
                 return result;
             }
 
-            result.ErrorMessage = requireNewPid
-                ? "두 번째 RobloxPlayerBeta.exe가 새 PID로 유지되지 않았습니다."
-                : "첫 번째 RobloxPlayerBeta.exe가 새 PID로 유지되지 않았습니다.";
+            result.ErrorMessage = ordinal + " RobloxPlayerBeta.exe가 새 PID로 유지되지 않았습니다.";
             result.LogLines.Add(result.ErrorMessage);
             return result;
         }
