@@ -87,7 +87,7 @@ namespace SessionUnlockerForRoblox
             this.lblDescription.Location = new Point(22, 76);
             this.lblDescription.Name = "lblDescription";
             this.lblDescription.Size = new Size(770, 34);
-            this.lblDescription.Text = "실행 파일 확인 → 1. 첫 Roblox 실행 → 2. 대상 창 찾기 → singletonEvent 제거 → 두 번째 Roblox 자동 실행\r\n첫 Roblox를 별도로 실행할 필요 없이 이 프로그램 안에서 처음부터 끝까지 진행합니다.";
+            this.lblDescription.Text = "실행 파일 확인 → 1. 첫 Roblox 실행 → 2. 대상 창 찾기 → singletonEvent 제거 → 두 번째·세 번째 Roblox 자동 실행\r\n첫 Roblox를 별도로 실행할 필요 없이 이 프로그램 안에서 처음부터 끝까지 진행합니다.";
             //
             // lblExeTitle
             //
@@ -196,7 +196,7 @@ namespace SessionUnlockerForRoblox
             this.btnLaunchSecond.Location = new Point(455, 228);
             this.btnLaunchSecond.Name = "btnLaunchSecond";
             this.btnLaunchSecond.Size = new Size(170, 46);
-            this.btnLaunchSecond.Text = "두 번째 다시 실행";
+            this.btnLaunchSecond.Text = "남은 Roblox 다시 실행";
             this.btnLaunchSecond.UseVisualStyleBackColor = false;
             this.btnLaunchSecond.Click += new System.EventHandler(this.btnLaunchSecond_Click);
             //
