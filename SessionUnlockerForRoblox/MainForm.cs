@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
 using System.IO;
@@ -12,6 +13,9 @@ namespace SessionUnlockerForRoblox
         private const string RobloxProcessName = "RobloxPlayerBeta";
         private const string SingletonEventName = "ROBLOX_singletonEvent";
 
+        // 동시에 실행할 Roblox 개수. 4개 이상이 필요하면 이 숫자만 바꾸면 된다.
+        private const int TargetInstanceCount = 3;
+
         private readonly Timer selectionTimer;
         private readonly AppSettings settings;
         private bool selectionArmed;
@@ -20,6 +24,11 @@ namespace SessionUnlockerForRoblox
         private uint selectedProcessId;
         private IntPtr selectedWindow;
         private bool singletonWasClosed;
+
+        // 실행 순서대로 저장한 Roblox PID 목록 (0번 = 첫 번째 Roblox)
+        private readonly List<int> instancePids = new List<int>();
+        // singletonEvent 처리를 이미 끝낸 PID
+        private readonly HashSet<int> unlockedPids = new HashSet<int>();
 
         public MainForm()
         {
@@ -52,8 +61,8 @@ namespace SessionUnlockerForRoblox
                 DetectExecutable(false);
             }
 
-            AppendLog("준비 완료. 1) Roblox 실행 파일 확인 → 2) '1. 첫 Roblox 실행' → 3) '2. 대상 창 찾기' → 4) 두 번째 Roblox 자동 실행 순서입니다.");
-            AppendLog("'2. 대상 창 찾기'에서 첫 Roblox 게임 창을 클릭하면 singletonEvent 제거 후 두 번째 Player를 자동 실행합니다.");
+            AppendLog("준비 완료. 1) Roblox 실행 파일 확인 → 2) '1. 첫 Roblox 실행' → 3) '2. 대상 창 찾기' → 4) 나머지 Roblox 자동 실행 순서입니다. (목표: " + TargetInstanceCount + "개)");
+            AppendLog("'2. 대상 창 찾기'에서 첫 Roblox 게임 창을 클릭하면 singletonEvent 제거 후 두 번째~" + RobloxLaunchService.OrdinalKo(TargetInstanceCount) + " Player를 차례로 자동 실행합니다.");
             UpdateWorkflowButtons();
         }
 
@@ -241,7 +250,10 @@ namespace SessionUnlockerForRoblox
             selectedProcessId = 0;
             selectedWindow = IntPtr.Zero;
             singletonWasClosed = false;
+            instancePids.Clear();
+            unlockedPids.Clear();
             btnLaunchSecond.Enabled = false;
+            UpdateLaunchNextButtonText();
 
             btnSelectWindow.Text = "선택 취소";
             lblStatus.Text = "첫 Roblox 창을 클릭하세요";
@@ -387,6 +399,14 @@ namespace SessionUnlockerForRoblox
                 "개 / 닫기 성공 " + result.ClosedHandleCount + "개");
 
             singletonWasClosed = result.Success;
+            if (result.Success)
+            {
+                instancePids.Clear();
+                unlockedPids.Clear();
+                instancePids.Add((int)pid);
+                unlockedPids.Add((int)pid);
+                UpdateTargetInfoPids();
+            }
             operationRunning = false;
             SetOperationButtons(true);
 
@@ -405,17 +425,19 @@ namespace SessionUnlockerForRoblox
             lblStatus.Text = "멀티 준비 완료";
             lblStatus.ForeColor = Color.FromArgb(138, 221, 122);
             AppendLog("ROBLOX_singletonEvent 제거 완료. 첫 Roblox는 그대로 유지합니다.");
-            AppendLog("마지막 단계: 두 번째 Roblox를 자동 실행합니다.");
+            AppendLog("마지막 단계: 두 번째~" + RobloxLaunchService.OrdinalKo(TargetInstanceCount) + " Roblox를 차례로 자동 실행합니다.");
 
-            await LaunchSecondAsync(true);
+            await LaunchRemainingAsync(true);
         }
 
         private async void btnLaunchSecond_Click(object sender, EventArgs e)
         {
-            await LaunchSecondAsync(false);
+            await LaunchRemainingAsync(false);
         }
 
-        private async Task LaunchSecondAsync(bool automatic)
+        // 목표 개수(TargetInstanceCount)가 될 때까지
+        // [직전 Roblox의 singletonEvent 닫기 → 다음 Roblox 실행]을 반복한다.
+        private async Task LaunchRemainingAsync(bool automatic)
         {
             if (operationRunning)
                 return;
@@ -448,53 +470,189 @@ namespace SessionUnlockerForRoblox
             }
 
             SaveSettings();
-            string secondLaunchArguments = txtLaunchArguments.Text;
+            string launchArguments = txtLaunchArguments.Text;
             operationRunning = true;
             SetOperationButtons(false);
-            lblStatus.Text = automatic ? "두 번째 Roblox 자동 실행 중" : "두 번째 Roblox 재실행 중";
-            lblStatus.ForeColor = Color.Gold;
             progressBar.Style = ProgressBarStyle.Marquee;
             progressBar.MarqueeAnimationSpeed = 25;
 
-            int firstPid = (int)selectedProcessId;
-            RobloxLaunchResult launchResult = await Task.Run(() =>
-                RobloxLaunchService.LaunchSecondAndObserve(executablePath, secondLaunchArguments, firstPid, 8000));
+            bool allSucceeded = true;
+            string failureMessage = null;
 
-            foreach (string line in launchResult.LogLines)
-                AppendLog(line);
+            PruneDeadPids();
+
+            while (instancePids.Count < TargetInstanceCount)
+            {
+                int nextNumber = instancePids.Count + 1;
+                string nextOrdinal = RobloxLaunchService.OrdinalKo(nextNumber);
+
+                // 1) 아직 처리하지 않은 Roblox(직전에 실행한 것)의 singletonEvent를 닫는다.
+                foreach (int pid in instancePids.ToArray())
+                {
+                    if (unlockedPids.Contains(pid))
+                        continue;
+
+                    lblStatus.Text = "PID " + pid + " 멀티 준비 중";
+                    lblStatus.ForeColor = Color.Gold;
+                    AppendLog("PID " + pid + "의 '" + SingletonEventName + "' 핸들을 찾아 닫습니다.");
+
+                    int targetPid = pid;
+                    HandleCloseResult closeResult = await Task.Run(() =>
+                        CloseSingletonWithRetry((uint)targetPid, 10, 500));
+
+                    foreach (string line in closeResult.LogLines)
+                        AppendLog(line);
+
+                    if (closeResult.Success)
+                    {
+                        unlockedPids.Add(pid);
+                        AppendLog("PID " + pid + " singletonEvent 제거 완료.");
+                    }
+                    else if (closeResult.MatchingHandleCount == 0)
+                    {
+                        // 이벤트가 없으면 막는 것도 없으므로 그대로 진행한다.
+                        unlockedPids.Add(pid);
+                        AppendLog("PID " + pid + "에서 singletonEvent를 찾지 못했습니다. 이미 없는 것으로 보고 계속 진행합니다.");
+                    }
+                    else
+                    {
+                        allSucceeded = false;
+                        failureMessage = "PID " + pid + "의 ROBLOX_singletonEvent를 닫지 못했습니다.\r\n" +
+                            (closeResult.ErrorMessage ?? "");
+                        break;
+                    }
+                }
+
+                if (!allSucceeded)
+                    break;
+
+                // 2) 다음 Roblox를 실행하고, 기존 PID들과 다른 새 PID인지 확인한다.
+                lblStatus.Text = nextOrdinal + " Roblox " + (automatic ? "자동 실행 중" : "재실행 중") +
+                    " (" + instancePids.Count + "/" + TargetInstanceCount + ")";
+                lblStatus.ForeColor = Color.Gold;
+                AppendLog(nextOrdinal + " Roblox를 실행합니다. 기존 PID: " + string.Join(", ", instancePids));
+
+                int[] knownPids = instancePids.ToArray();
+                int number = nextNumber;
+                RobloxLaunchResult launchResult = await Task.Run(() =>
+                    RobloxLaunchService.LaunchNextAndObserve(executablePath, launchArguments, knownPids, number, 8000));
+
+                foreach (string line in launchResult.LogLines)
+                    AppendLog(line);
+
+                if (!launchResult.Success)
+                {
+                    allSucceeded = false;
+                    failureMessage = launchResult.ErrorMessage ?? (nextOrdinal + " RobloxPlayerBeta를 확인하지 못했습니다.");
+                    AppendLog(nextOrdinal + " RobloxPlayerBeta를 별도 PID로 유지하지 못했습니다.");
+                    break;
+                }
+
+                instancePids.Add(launchResult.DetectedRobloxProcessId);
+                AppendLog(nextOrdinal + " Roblox 실행 확인: PID=" + launchResult.DetectedRobloxProcessId +
+                    " (" + instancePids.Count + "/" + TargetInstanceCount + ")");
+                UpdateTargetInfoPids();
+            }
 
             progressBar.Style = ProgressBarStyle.Continuous;
             progressBar.MarqueeAnimationSpeed = 0;
-            progressBar.Value = launchResult.Success ? 100 : 0;
+            progressBar.Value = allSucceeded ? 100 : 0;
             operationRunning = false;
             SetOperationButtons(true);
+            UpdateLaunchNextButtonText();
 
-            if (launchResult.Success)
+            if (allSucceeded)
             {
-                lblStatus.Text = "멀티 실행 완료";
+                lblStatus.Text = "멀티 실행 완료 (" + instancePids.Count + "/" + TargetInstanceCount + ")";
                 lblStatus.ForeColor = Color.FromArgb(138, 221, 122);
-                AppendLog("완료: 첫 PID=" + firstPid + ", 두 번째 PID=" + launchResult.DetectedRobloxProcessId);
+                AppendLog("완료: " + FormatPidList());
 
                 MessageBox.Show(
-                    "두 개의 RobloxPlayerBeta.exe가 별도 PID로 실행된 것을 확인했습니다.\r\n\r\n" +
-                    "첫 번째 PID: " + firstPid + "\r\n" +
-                    "두 번째 PID: " + launchResult.DetectedRobloxProcessId,
+                    TargetInstanceCount + "개의 RobloxPlayerBeta.exe가 각각 별도 PID로 실행된 것을 확인했습니다.\r\n\r\n" +
+                    FormatPidList().Replace(", ", "\r\n"),
                     "멀티 실행 완료",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Information);
                 return;
             }
 
-            lblStatus.Text = "두 번째 Roblox 실행 실패";
+            string failedOrdinal = RobloxLaunchService.OrdinalKo(instancePids.Count + 1);
+            lblStatus.Text = failedOrdinal + " Roblox 실행 실패 (" + instancePids.Count + "/" + TargetInstanceCount + ")";
             lblStatus.ForeColor = Color.IndianRed;
-            AppendLog("두 번째 RobloxPlayerBeta를 별도 PID로 유지하지 못했습니다.");
 
             MessageBox.Show(
-                (launchResult.ErrorMessage ?? "두 번째 RobloxPlayerBeta를 확인하지 못했습니다.") +
-                "\r\n\r\n'두 번째 다시 실행'으로 재시도하거나 진행 로그를 확인해주세요.",
-                "두 번째 Roblox 실행 실패",
+                failureMessage +
+                "\r\n\r\n현재 실행 중: " + FormatPidList() +
+                "\r\n\r\n'" + btnLaunchSecond.Text + "'로 재시도하거나 진행 로그를 확인해주세요.",
+                failedOrdinal + " Roblox 실행 실패",
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Warning);
+        }
+
+        // Roblox가 막 켜진 직후에는 singletonEvent가 아직 없을 수 있어 몇 번 다시 시도한다.
+        private static HandleCloseResult CloseSingletonWithRetry(uint pid, int attempts, int delayMilliseconds)
+        {
+            HandleCloseResult result = null;
+            for (int i = 0; i < attempts; i++)
+            {
+                result = RobloxHandleService.CloseSingletonEvent(pid, SingletonEventName);
+                if (result.Success || result.MatchingHandleCount > 0)
+                    return result;
+
+                System.Threading.Thread.Sleep(delayMilliseconds);
+            }
+            return result;
+        }
+
+        // 도중에 꺼진 Roblox(첫 번째 제외)는 목록에서 빼서 다시 채울 수 있게 한다.
+        private void PruneDeadPids()
+        {
+            for (int i = instancePids.Count - 1; i >= 1; i--)
+            {
+                int pid = instancePids[i];
+                if (!IsRobloxAlive(pid))
+                {
+                    AppendLog("PID " + pid + " Roblox가 종료되어 목록에서 제외합니다.");
+                    instancePids.RemoveAt(i);
+                    unlockedPids.Remove(pid);
+                }
+            }
+            UpdateTargetInfoPids();
+        }
+
+        private string FormatPidList()
+        {
+            if (instancePids.Count == 0)
+                return "(없음)";
+
+            List<string> parts = new List<string>();
+            for (int i = 0; i < instancePids.Count; i++)
+                parts.Add(RobloxLaunchService.OrdinalKo(i + 1) + " PID: " + instancePids[i]);
+            return string.Join(", ", parts);
+        }
+
+        private void UpdateTargetInfoPids()
+        {
+            const string marker = "실행된 Roblox PID";
+            string text = txtTargetInfo.Text;
+            int index = text.IndexOf(Environment.NewLine + marker, StringComparison.Ordinal);
+            if (index >= 0)
+                text = text.Substring(0, index);
+
+            if (instancePids.Count > 0)
+                text += Environment.NewLine + marker + " (" + instancePids.Count + "/" + TargetInstanceCount + "): " + FormatPidList();
+
+            txtTargetInfo.Text = text;
+        }
+
+        private void UpdateLaunchNextButtonText()
+        {
+            if (singletonWasClosed && instancePids.Count >= TargetInstanceCount)
+                btnLaunchSecond.Text = TargetInstanceCount + "개 실행 완료";
+            else if (singletonWasClosed && instancePids.Count > 0)
+                btnLaunchSecond.Text = RobloxLaunchService.OrdinalKo(instancePids.Count + 1) + " 다시 실행";
+            else
+                btnLaunchSecond.Text = "남은 Roblox 다시 실행";
         }
 
         private bool IsSelectedRobloxAlive()
@@ -502,9 +660,14 @@ namespace SessionUnlockerForRoblox
             if (selectedProcessId == 0)
                 return false;
 
+            return IsRobloxAlive((int)selectedProcessId);
+        }
+
+        private static bool IsRobloxAlive(int pid)
+        {
             try
             {
-                using (Process process = Process.GetProcessById((int)selectedProcessId))
+                using (Process process = Process.GetProcessById(pid))
                     return string.Equals(process.ProcessName, RobloxProcessName, StringComparison.OrdinalIgnoreCase) && !process.HasExited;
             }
             catch
@@ -550,6 +713,9 @@ namespace SessionUnlockerForRoblox
             selectedProcessId = 0;
             selectedWindow = IntPtr.Zero;
             singletonWasClosed = false;
+            instancePids.Clear();
+            unlockedPids.Clear();
+            UpdateLaunchNextButtonText();
             txtTargetInfo.Clear();
             progressBar.Value = 0;
             lblStatus.Text = "대기 중";
@@ -570,7 +736,7 @@ namespace SessionUnlockerForRoblox
             btnAutoDetectExe.Enabled = enabled;
             btnLaunchFirst.Enabled = enabled && RobloxExecutableLocator.IsValid(txtExePath.Text.Trim());
             btnSelectWindow.Enabled = enabled;
-            btnLaunchSecond.Enabled = enabled && singletonWasClosed && selectedProcessId != 0;
+            btnLaunchSecond.Enabled = enabled && singletonWasClosed && selectedProcessId != 0 && instancePids.Count < TargetInstanceCount;
             btnKillRoblox.Enabled = enabled;
             txtLaunchArguments.Enabled = enabled;
         }
@@ -582,7 +748,8 @@ namespace SessionUnlockerForRoblox
 
             btnLaunchFirst.Enabled = RobloxExecutableLocator.IsValid(txtExePath.Text.Trim());
             btnSelectWindow.Enabled = RobloxLaunchService.GetRobloxProcessIds().Length > 0;
-            btnLaunchSecond.Enabled = singletonWasClosed && selectedProcessId != 0 && IsSelectedRobloxAlive();
+            btnLaunchSecond.Enabled = singletonWasClosed && selectedProcessId != 0 && IsSelectedRobloxAlive()
+                && instancePids.Count < TargetInstanceCount;
             btnKillRoblox.Enabled = true;
         }
 
