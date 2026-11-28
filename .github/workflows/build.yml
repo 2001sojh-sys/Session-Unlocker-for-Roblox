@@ -1,0 +1,31 @@
+name: Build (3 instances)
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: microsoft/setup-msbuild@v2
+
+      - name: Build Release
+        shell: pwsh
+        run: |
+          $proj = "SessionUnlockerForRoblox\SessionUnlockerForRoblox.csproj"
+          msbuild $proj /t:Rebuild /p:Configuration=Release /p:Platform=AnyCPU /v:m
+          if ($LASTEXITCODE -ne 0) {
+            Write-Host ".NET Framework 4.7.2 targeting pack not found, retrying with 4.8"
+            msbuild $proj /t:Rebuild /p:Configuration=Release /p:Platform=AnyCPU /p:TargetFrameworkVersion=v4.8 /v:m
+            if ($LASTEXITCODE -ne 0) { exit 1 }
+          }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SessionUnlockerForRoblox-3instances
+          path: |
+            SessionUnlockerForRoblox/bin/Release/*.exe
+            SessionUnlockerForRoblox/bin/Release/*.config
